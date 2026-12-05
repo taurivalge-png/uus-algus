@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uus Algus – Sinu elu, sinu kontroll</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b19;color:#f3f8f4;
+font-family:Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:24px}
+h1{font-size:42px;color:#8ce0ae;margin-bottom:5px}
+p{color:#bdcfc4;line-height:1.6}
+.card{background:#1b2b26;padding:20px;
+border-radius:18px;margin:16px 0}
+input,button{padding:13px;border-radius:10px;
+border:0;font-size:15px;margin:5px 0}
+input{width:100%;background:#eaf2ed;color:#17251e}
+button{background:#83dda5;color:#10271a;
+font-weight:bold;cursor:pointer}
+button:hover{opacity:.85}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#263a31;padding:18px;border-radius:14px}
+.number{font-size:30px;color:#91e6af;font-weight:bold}
+.small{font-size:13px;color:#b8c9bf}
+</style>
+</head>
+<body>
+<main>
+<h1>UUS ALGUS.</h1>
+<p>Sinu elu. Sinu kontroll. Iga päev on uus võimalus.</p>
+
+<div class="card">
+<h2>Minu uus algus 🌱</h2>
+<p>Vali kuupäev, millest alustad.</p>
+<input type="date" id="start">
+<div class="stats">
+<div class="stat">
+<div class="number" id="days">0</div>
+<div class="small">Päeva uuel teel</div>
+</div>
+<div class="stat">
+<div class="number" id="money">0 €</div>
+<div class="small">Säästetud raha</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Minu loobumise eesmärgid</h2>
+<label>Kui palju kulus päevas (€)?</label>
+<input id="cost" type="number" value="5" min="0">
+<label>Millest loobud?</label>
+<div id="habits">
+<label><input type="checkbox" checked> Nikotiin</label><br>
+<label><input type="checkbox" checked> Energiajook</label><br>
+<label><input type="checkbox"> Alkohol</label><br>
+<label><input type="checkbox"> Muu sõltuvus</label>
+</div>
+<button onclick="save()">Salvesta eesmärgid</button>
+</div>
+
+<div class="card">
+<h2>⏱️ Iha ületamise taimer</h2>
+<p>Kui tekib tahtmine vana harjumuse juurde tagasi minna,
+peatu, hinga ja anna endale veidi aega.</p>
+<div class="number" id="timer">00:00</div>
+<button onclick="begin()">Alusta 5 minutit</button>
+<button onclick="stop()">Peata</button>
+</div>
+
+<div class="card">
+<h2>🎯 Minu järgmised eesmärgid</h2>
+<p>7 päeva – esimene võit</p>
+<p>14 päeva – tugevam harjumus</p>
+<p>30 päeva – suur saavutus</p>
+<p>90 päeva – uus elurütm</p>
+<p>365 päeva – terve aasta!</p>
+</div>
+
+<div class="card">
+<h2>💚 Tänane lubadus</h2>
+<p>Ma ei pea olema täiuslik.
+Ma pean lihtsalt jätkama.</p>
+<button onclick="alert('Tubli! Üks päev korraga! 💚')">
+Ma valin iseenda!
+</button>
+</div>
+
+<p class="small">Sinu andmed salvestatakse selles seadmes.
+See veebileht ei asenda professionaalset abi.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+function update(){
+ let start=$('start').value;
+ if(!start)return;
+ let days=Math.max(0,Math.floor(
+ (new Date().setHours(0,0,0,0)-
+ new Date(start+'T00:00:00').getTime())/86400000));
+ $('days').textContent=days;
+ $('money').textContent=
+ (days*(Number($('cost').value)||0)).toFixed(2)+' €';
+}
+function save(){
+ localStorage.setItem('start',$('start').value);
+ localStorage.setItem('cost',$('cost').value);
+ update();
+ alert('Eesmärgid salvestatud!');
+}
+$('start').value=localStorage.getItem('start')||
+new Date().toISOString().slice(0,10);
+$('cost').value=localStorage.getItem('cost')||5;
+$('start').addEventListener('change',save);
+$('cost').addEventListener('input',update);
+update();
+
+let interval=null,seconds=300;
+function begin(){
+ stop();seconds=300;
+ interval=setInterval(()=>{
+ seconds--;
+ $('timer').textContent=
+ String(Math.floor(seconds/60)).padStart(2,'0')+':'+
+ String(seconds%60).padStart(2,'0');
+ if(seconds<=0){stop();alert('Tubli! Sa võtsid aja maha! 💚')}
+ },1000);
+}
+function stop(){clearInterval(interval);interval=null;}
+</script>
+</body>
+</html>
